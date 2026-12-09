@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.duckdb
+*.duckdb.wal
+data/raw/
+data/quarantine/
+data/generated/
+warehouse/target/
+warehouse/logs/
+warehouse/dbt_packages/
+.env
+.session-lock
