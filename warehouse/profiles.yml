@@ -1,0 +1,7 @@
+global_commerce:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('COMMERCE_DUCKDB_PATH', '../data/warehouse.duckdb') }}"
+      threads: 1
