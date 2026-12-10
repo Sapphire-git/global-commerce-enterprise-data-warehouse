@@ -7,3 +7,42 @@ Phase 1. Defined scope, architecture, grains, repository safeguards and mileston
 Learning example: one order line with two payment attempts and two returns produces four rows when facts are joined directly. Define the report grain and aggregate each fact before combining their metrics.
 
 Validation: design documents reviewed for cross-layer consistency. Git whitespace and connectivity checks run at session close. The current shell did not resolve Python, py or uv on PATH. Runtime validation depends on finding or setting up an available local Python installation. The connected GitHub repository listing had no dedicated warehouse repository, so this session used local Git.
+
+## Session 2 — 10 December 2026, 11:00 AM IST
+
+Phase 2 reached its exit gate. See the [roadmap](PROJECT_ROADMAP.md) for the
+ten-gate progress rubric. The seven commits in this session cover runtime,
+contract, reference and catalog fixtures, transaction fixtures, change
+delivery, tests and handoff.
+
+- Runtime pins direct dependencies in `requirements.txt` and configures
+  the local adapter in `warehouse/`. Keeping the adapter in the same minor
+  series as dbt Core reduces compatibility risk. Transitive dependencies
+  still resolve at installation.
+- The [source delivery contract](docs/data_dictionary/source-delivery.md)
+  defines nine source grains, types and the version envelope. JSON Lines
+  allows per-row parsing and quarantine in the upcoming bronze implementation.
+- `references()` and `catalogs()` in `src/generators/sources.py` use governed
+  lookup records. `transactions()` uses a private seeded RNG and integer
+  cents, with deterministic split captures and partial refunds. Market-local
+  dates select FX independently of the UTC timestamp.
+- `changes()` delivers a replay, old-order correction, late fact, retroactive
+  dimension, invalid quantity, missing currency and additive field.
+  `generate()` emits sorted JSON keys and LF bytes for checksum reproducibility.
+- `tests/test_sources.py` verifies identical seed outputs, changed-seed
+  differences, FX date coverage, captured totals and expected anomalies.
+
+Validation on Python 3.12.16: `python -m pip install -r requirements.txt`
+succeeded and `python -m pip check` reported no broken requirements.
+`python -m pytest -q` passed all three tests. `python -m src.generators.sources`
+generated the two deliveries. From `warehouse/`,
+`dbt debug --profiles-dir .` with telemetry disabled passed and connected
+to local DuckDB. Start with generated deliveries or create the root `data/`
+directory before running the default dbt profile.
+
+Learning example: O002 occurs at 22:30 UTC on January 1 but its Indian market
+business date is January 2. Its INR-to-USD FX lookup uses January 2. In an
+interview, explain why storing both timestamps and business dates preserves
+auditability while reporting against the correct local calendar.
+
+Open items and planned commits are in [next session](NEXT_SESSION.md).
