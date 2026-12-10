@@ -1,0 +1,16 @@
+version: 2
+sources:
+  - name: bronze
+    description: Accepted rows from published numeric batch directories.
+    meta:
+      external_location: "read_parquet('../data/raw/{{ var('bronze_batch_glob', '[0-9]*-*') }}/{name}.parquet')"
+    tables:
+      - name: geography
+      - name: currency
+      - name: sales_channel
+      - name: fx_rate
+      - name: customer
+      - name: product
+      - name: order_line
+      - name: payment
+      - name: return_line
