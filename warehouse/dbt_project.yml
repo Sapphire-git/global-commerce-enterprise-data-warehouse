@@ -2,3 +2,10 @@ name: global_commerce
 version: '1.0.0'
 config-version: 2
 profile: global_commerce
+
+models:
+  global_commerce:
+    dimensions:
+      +materialized: table
+    facts:
+      +materialized: table
