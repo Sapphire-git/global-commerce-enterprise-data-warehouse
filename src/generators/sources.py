@@ -99,3 +99,49 @@ def transactions(seed):
     # C004 is deliberately absent from the baseline catalog.
     orders[3]["customer_id"] = "C004"
     return {"order_line": orders, "payment": payments, "return_line": returns}
+
+
+def changes(baseline):
+    original = baseline["order_line"][0]
+    updated = baseline["order_line"][1]
+    change = {"version": 2, "updated_at": CHANGE_UPDATED}
+    return {
+        "customer": [
+            {**baseline["customer"][0], **change, "effective_at": "2026-01-02T00:00:00Z",
+             "segment": "Premium"},
+            row(updated_at=CHANGE_UPDATED, customer_id="C004", effective_at="2025-12-31T00:00:00Z",
+                name="Customer 4", market="US", segment="Standard"),
+        ],
+        "product": [
+            {**baseline["product"][0], **change, "effective_at": "2026-01-02T00:00:00Z",
+             "category": "Accessories"},
+        ],
+        "order_line": [
+            original.copy(),
+            {**updated, **change, "channel": "WEB"},
+            {**original, "order_id": "O013", "updated_at": CHANGE_UPDATED},
+            {**original, "order_id": "INVALID-QTY", "updated_at": CHANGE_UPDATED, "quantity": 0},
+            {**original, "order_id": "INVALID-NO-CURRENCY", "updated_at": CHANGE_UPDATED,
+             "currency": None},
+            {**original, "order_id": "O014", "updated_at": CHANGE_UPDATED,
+             "sales_rep_id": "REP01"},
+        ],
+    }
+
+
+def generate(output, seed):
+    baseline = references() | catalogs() | transactions(seed)
+    for batch_id, entities in (("001-full", baseline), ("002-incremental", changes(baseline))):
+        directory = output / batch_id
+        directory.mkdir(parents=True, exist_ok=True)
+        for entity, records in sorted(entities.items()):
+            payload = "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
+            (directory / f"{entity}.jsonl").write_bytes(payload.encode("utf-8"))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=Path("data/generated"))
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    generate(args.output, args.seed)

@@ -33,3 +33,10 @@ amounts are nonnegative decimal strings with two fractional digits and FX
 rates are positive decimal strings with six fractional digits. Quantities
 are positive integers. Orders support fulfilled and cancelled. Payments
 support captured and failed. Returns support posted and pending.
+
+The default seed is 42. The fixed scenario in the second batch includes an
+exact replay (O001), a channel correction (O002), an old event delivered late
+(O013), two invalid records, and an additive field on O014 for testing schema
+evolution. C004 is delivered late and applies to O004 retroactively.
+C1 and P1 undergo historical changes at 2026-01-02 00:00 UTC.
+O013 and O014 represent newly delivered order lines without payment records.
