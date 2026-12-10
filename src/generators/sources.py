@@ -51,3 +51,51 @@ def catalogs():
             row(product_id="P2", effective_at=effective, name="Desk Lamp", category="Home"),
         ],
     }
+
+
+def money(cents):
+    return f"{cents // 100}.{cents % 100:02}"
+
+
+def transactions(seed):
+    rng = random.Random(seed)
+    orders, payments, returns = [], [], []
+    for index in range(1, 13):
+        market_index = (index - 1) % len(MARKETS)
+        market, _, timezone, currency, _, _ = MARKETS[market_index]
+        event_at = f"2026-01-{1 + (index - 1) // 4:02}T22:30:00Z"
+        business_date = datetime.fromisoformat(event_at).astimezone(ZoneInfo(timezone)).date()
+        order_id = f"O{index:03}"
+        status = "cancelled" if index == 12 else "fulfilled"
+        quantity = rng.randint(2, 4)
+        price = rng.randrange(1500, 9500, 50)
+        total = quantity * price - 100
+        common = dict(order_id=order_id, currency=currency, event_at=event_at,
+                      business_date=business_date.isoformat())
+        orders.append(row(
+            **common, line_id=1, customer_id=f"C{market_index + 1}",
+            product_id=f"P{1 + (index - 1) % 2}", market=market,
+            channel="WEB" if index % 2 else "STORE", quantity=quantity,
+            unit_price=money(price), discount="1.00", status=status,
+        ))
+        if index == 1:
+            payments.append(row(**common, payment_id="PAY001-0", amount=money(total),
+                                status="failed"))
+        if status == "fulfilled":
+            parts = (total // 2, total - total // 2) if index == 1 else (total,)
+            for attempt, amount in enumerate(parts, 1):
+                payments.append(row(**common, payment_id=f"PAY{index:03}-{attempt}",
+                                    amount=money(amount), status="captured"))
+        if index in (1, 2):
+            refund_event = "2026-01-04T10:00:00Z"
+            refund_date = datetime.fromisoformat(refund_event).astimezone(
+                ZoneInfo(timezone)
+            ).date().isoformat()
+            returns.append(row(updated_at="2026-01-04T12:00:00Z", order_id=order_id,
+                               currency=currency, event_at=refund_event,
+                               business_date=refund_date, return_id=f"R{index:03}",
+                               line_id=1, order_line_id=1, amount=money(price - 50),
+                               status="posted"))
+    # C004 is deliberately absent from the baseline catalog.
+    orders[3]["customer_id"] = "C004"
+    return {"order_line": orders, "payment": payments, "return_line": returns}
