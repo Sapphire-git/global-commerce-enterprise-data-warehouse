@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: dim_customer
+    description: One effective interval per customer version, plus the reserved unknown member.
+    columns:
+      - name: customer_key
+        description: Hash of natural ID and UTC effective start in epoch microseconds.
+        data_tests: [unique, not_null]
+  - name: dim_product
+    description: One effective interval per product version, plus the reserved unknown member.
+    columns:
+      - name: product_key
+        description: Hash of natural ID and UTC effective start in epoch microseconds.
+        data_tests: [unique, not_null]
