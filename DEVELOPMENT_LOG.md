@@ -69,3 +69,27 @@ Bronze preserves both occurrences for audit. Replay of the entire incremental
 delivery returns the existing manifest, while silver will select a single
 record for the O001 business key. Ask how those two levels of idempotency
 support traceability and safe reruns.
+
+## Session 4 — 10 December 2026, 9:00 PM IST
+
+Built nine staging views and nine intermediate views, six dimensions and
+three facts. Staging casts JSON to explicit types. Intermediate views keep
+the latest source version per grain. Gold uses half-open effective intervals
+and USD FX by each fact's business date. Returns use original order-line
+attribution while retaining their own event time and currency. Runtime
+instructions are in the README and design choices in the model-grain guide.
+
+Validation: `dbt build --profiles-dir .` passed 34 nodes (27 models and
+seven tests) on each of two separate DuckDB databases. The baseline build
+selected 001-full with the bronze_batch_glob variable. The second build selected
+both batches. Direct DuckDB assertions confirmed 14 order lines in the combined
+build, one O001, corrected O002 channel WEB at version 2, and the expected
+customer and product attributes on O001, O004 and O007. `python -m pytest -q`
+passed all six tests. Gold currently rebuilds tables on each run.
+
+Learning example: O004 initially maps to UNKNOWN because C004 has yet to
+arrive. The incremental batch carries an effective start before the O004
+event, so the next fact build maps O004 to the historical customer row.
+Update time orders source corrections while effective time determines which
+customer version applies. An interview follow-up is how an incremental fact
+model would selectively rebuild affected facts after an interval changes.

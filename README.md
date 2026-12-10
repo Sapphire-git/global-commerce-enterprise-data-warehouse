@@ -29,3 +29,11 @@ python -m pytest -q
 
 Read the [bronze runbook](docs/runbooks/bronze.md) for the committed directory
 layout, quarantine and replay behavior.
+
+## dbt warehouse
+
+After publishing bronze, change to `warehouse/` and run
+`dbt build --profiles-dir .` from the activated environment. For a baseline-only
+build, add `--vars '{"bronze_batch_glob":"001-full"}'`. Use a separate
+`COMMERCE_DUCKDB_PATH` for comparisons to keep the full build available.
+See the [warehouse design](docs/architecture/model-grain.md) for the model rules.

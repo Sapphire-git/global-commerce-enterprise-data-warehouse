@@ -1,8 +1,9 @@
 # Next session
 
-Implement dbt silver and begin dimensional modeling from published bronze
-Parquet. Plans cover (1) dbt sources with explicit file selection, (2) typed
-staging, (3) deterministic source version deduplication, (4) governed dimensions
-and history intervals, (5) point-in-time facts and unknown keys, and (6) tests
-and handoff. Read the bronze runbook, source contract and model-grain design.
-Use effective time for fact joins and update time to order corrections.
+Phase 6. (1) Add key and cross-entity checks and fill any dimensional gaps.
+(2) Publish sales metrics. (3) Publish financial metrics with independent
+payment and refund aggregation. (4) Publish customer and product metrics.
+(5) Reconcile source amounts and USD amounts against fixtures and document
+business definitions. (6) Run and record the complete build. Keep cash and
+operational net sales distinct. Exercise stricter fixture-based checks for
+historical changes and missing FX as the integrated pipeline develops.
