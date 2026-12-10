@@ -46,3 +46,26 @@ interview, explain why storing both timestamps and business dates preserves
 auditability while reporting against the correct local calendar.
 
 Open items and planned commits are in [next session](NEXT_SESSION.md).
+
+## Session 3 — 10 December 2026, 5:02 PM IST
+
+Phase 3 reached its gate. The executable contract validates required scalar
+types, time formats, enumerations and numeric ranges. The bronze publisher
+holds source bytes stable for hashing and parsing, preserves JSON in Parquet,
+stages a manifest and quarantine beside accepted rows, and publishes by
+directory rename. See `src/ingestion/contracts.py` and
+`src/ingestion/bronze.py`. Cross-entity checks and deduplication belong in
+silver. The [runbook](docs/runbooks/bronze.md) covers replay and failure
+boundaries.
+
+Validation: generated the fixtures and ran the CLI for both deliveries.
+The full batch accepted 58 rows. The incremental batch accepted seven rows
+and quarantined two. `python -m pytest -q` passed all six tests, including
+additive-field preservation, unchanged replay, conflict rejection,
+checksum failure and retry after an injected failure before publication.
+
+Learning example: O001 appears identically in two different deliveries.
+Bronze preserves both occurrences for audit. Replay of the entire incremental
+delivery returns the existing manifest, while silver will select a single
+record for the O001 business key. Ask how those two levels of idempotency
+support traceability and safe reruns.
