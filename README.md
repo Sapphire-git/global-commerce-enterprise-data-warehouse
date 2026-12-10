@@ -16,3 +16,16 @@ from the same minor release series.
 From the repository root, run `python -m src.generators.sources` to write
 the synthetic delivery to `data/generated/`. Run `python -m pytest -q`
 to check the source fixtures.
+
+## Bronze ingestion
+
+After generating the source files, run these commands from the repository root:
+
+```sh
+python -m src.ingestion.bronze data/generated/001-full
+python -m src.ingestion.bronze data/generated/002-incremental
+python -m pytest -q
+```
+
+Read the [bronze runbook](docs/runbooks/bronze.md) for the committed directory
+layout, quarantine and replay behavior.
