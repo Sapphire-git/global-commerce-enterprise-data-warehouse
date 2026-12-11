@@ -11,3 +11,6 @@ warehouse/logs/
 warehouse/dbt_packages/
 .env
 .session-lock
+data/audit/
+data/.warehouse-writer.lock
+data/.build-*/
