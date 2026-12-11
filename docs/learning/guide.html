@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Commerce Warehouse Study Guide</title>
+<style>
+body{margin:2rem auto;padding:0 1.25rem;max-width:48rem;color:#193044;background:#f6f8fa;font:1.06rem/1.55 system-ui}
+a{color:#164fa0} nav a{margin-right:1rem} section{background:white;padding:1rem 1.5rem;margin:1rem 0;border:1px solid #c8d7df;border-radius:.5rem}
+table{border-collapse:collapse}th,td{padding:.35rem .55rem;border:1px solid #b9ccd8;text-align:left}pre{overflow:auto;background:#122a3d;color:#fff;padding:1rem}.kw{color:#8be3ff}.literal{color:#f9d37c} svg{width:100%;height:auto}
+</style>
+<h1>Global Commerce Warehouse Study Guide</h1>
+<nav aria-label="Contents"><a href="#architecture">Architecture</a><a href="#history">History</a><a href="#metrics">Metrics</a><a href="#recovery">Recovery</a><a href="#practice">Practice</a></nav>
+<section id="architecture"><h2>Architecture</h2>
+<svg viewBox="0 0 600 75" role="img" aria-label="Sources flow through Bronze, Silver, Gold and Marts">
+<defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#315f7d"/></marker></defs>
+<g fill="#e9f2f7" stroke="#315f7d"><rect x="2" y="8" width="100" height="42" rx="5"/><rect x="126" y="8" width="100" height="42" rx="5"/><rect x="250" y="8" width="100" height="42" rx="5"/><rect x="374" y="8" width="100" height="42" rx="5"/><rect x="498" y="8" width="100" height="42" rx="5"/></g>
+<g fill="#193044" font-family="system-ui" font-size="17" text-anchor="middle"><text x="52" y="35">Sources</text><text x="176" y="35">Bronze</text><text x="300" y="35">Silver</text><text x="424" y="35">Gold</text><text x="548" y="35">Marts</text></g>
+<g stroke="#315f7d" marker-end="url(#tip)"><path d="M103 29 H122"/><path d="M227 29 H246"/><path d="M351 29 H370"/><path d="M475 29 H494"/></g>
+</svg>
+<details><summary>Where does a duplicate belong?</summary><p>Keep each accepted occurrence in Bronze for traceability. Silver partitions by natural key and chooses the newest source version. A replay of the same batch keeps existing Parquet unchanged.</p></details></section>
+<section id="history"><h2>Historical attribution</h2>
+<table><thead><tr><th>Fixture</th><th>Input available for O004</th><th>Output</th></tr></thead><tbody><tr><td>Baseline</td><td>Order only</td><td>UNKNOWN customer</td></tr><tr><td>Combined</td><td>C004 starts before order event</td><td>C004 historical key</td></tr></tbody></table>
+<pre><code><span class="kw">select</span> order_id, customer_key
+<span class="kw">from</span> fact_order_line
+<span class="kw">where</span> order_id = <span class="literal">'O004'</span>;</code></pre>
+<details><summary>What are the fact grains?</summary><p>Order facts are one row per order line. Payment facts are one row per payment attempt. Return facts are one row per return line. Customer and product history each contain one row per natural key and effective start.</p></details></section>
+<section id="metrics"><h2>Sales, cash and FX</h2>
+<table><thead><tr><th>Fixture</th><th>Net sales USD</th><th>Net cash USD</th></tr></thead><tbody><tr><td>Baseline</td><td>961.25</td><td>961.22</td></tr><tr><td>Combined</td><td>1191.25</td><td>961.22</td></tr></tbody></table>
+<details><summary>Why did only sales change?</summary><p>Two late fulfilled lines arrived without captures. Rate choice uses the business date of each money event, and conversion rounds each event before aggregation.</p></details></section>
+<section id="recovery"><h2>Recovery and performance</h2>
+<details><summary>What happens when a quote is missing?</summary><p>dbt flags missing FX on the candidate. The managed runner publishes the previous validated database until a corrected source version is delivered and the new build passes.</p></details>
+<details><summary>What does one of twelve files scanned show?</summary><p>DuckDB can prune eleven month partition files by their paths. This evidence applies to the benchmark's selective scan and warm local runtime.</p></details></section>
+<section id="practice"><h2>Practice checklist</h2>
+<p><label><input type="checkbox"> Run baseline and combined builds and explain O004's change.</label></p>
+<p><label><input type="checkbox"> Recalculate net sales and net cash from their separate inputs.</label></p>
+<p><label><input type="checkbox"> Trace a failed publication in the execution journal.</label></p>
+<p><label><input type="checkbox"> Reproduce the Parquet query-plan comparison.</label></p>
+<p><a href="code-walkthrough.md">Code walkthrough</a> · <a href="../runbooks/pipeline.md">Runbook</a> · <a href="../handoff/interview.md">Interview scenarios</a></p></section>
+</html>
