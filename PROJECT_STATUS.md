@@ -1,8 +1,8 @@
 # Project status
 
-In progress. Eight of ten equally weighted roadmap gates have evidence (80%).
-Local orchestration, failure recovery, bounded backfill and measured Parquet
-performance join the previously verified design, sources, bronze, dbt,
-dimensional and mart gates. Clean-checkout readiness and final handoff remain
-open. Managed builds rebuild a candidate from the selected bronze history.
-Native dbt incremental materialization remains open.
+Complete for the audited local portfolio release. All ten roadmap gates
+have evidence. The final audit explicitly identifies remaining brief gaps,
+including simulated freshness SLA checks, the single-month fixture and the
+scope of incremental materialization. See the
+[validation report](docs/handoff/validation.md) and the
+[completion report](docs/handoff/completion.md).

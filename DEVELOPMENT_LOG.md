@@ -139,3 +139,21 @@ Learning example: missing FX passed bronze scalar validation but failed dbt
 business validation. The staged database contained new rows, yet published
 readers retained their previous validated data. In an interview, explain
 which checks belong in bronze and which require cross-entity context.
+
+## Session 7 — 11 December 2026, 9:01 PM IST
+
+Completed the local readiness and handoff gates. Added opt-in native dbt
+incremental order staging keyed by immutable batch/line and completed the
+technical design, learning handbook, offline HTML, and interview,
+presentation and portfolio material. [Final audit](docs/handoff/validation.md)
+records the clean-clone commands, results and gaps.
+
+Validation: fresh clone and environment, pip check, nine pytest checks, and
+41 dbt nodes each for live, bounded backfill and three native incremental
+runs. The clean benchmark measured 4.275 ms flat versus 1.382 ms partitioned
+and scanned one of 12 files with partition pruning.
+
+Learning example: the incremental staging table retains 16 distinct
+delivery occurrences, while 14 business order lines remain after source
+version selection. In an interview, explain which identity prevents an
+append replay and which identity prevents a duplicate sale.

@@ -46,3 +46,13 @@ For a managed end-to-end build, run `python -m src.orchestration.run` after
 generating sources. The [runbook](docs/runbooks/pipeline.md) explains backfills
 and failure recovery. The [benchmark](docs/learning/performance.md) includes
 measured timings and the query-plan comparison.
+
+## Verified release
+
+The [technical design](docs/handoff/technical-design.md) diagrams the star
+schema and lineage and explains architecture trade-offs and cloud equivalents.
+The [final audit](docs/handoff/validation.md) records clean-checkout setup,
+measured performance, test results and known gaps. The combined fixture
+reports 1191.25 USD net sales and 961.22 USD net cash. Both amounts reconcile
+to their respective source events. Start with the
+[completion report](docs/handoff/completion.md) to navigate every deliverable.

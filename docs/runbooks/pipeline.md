@@ -30,3 +30,23 @@ validated database with an incomplete journal. Run the same pipeline again
 to converge on a tested database and complete journal. Keep audit files local
 because dbt logs can include absolute paths. The publish guarantee depends on
 same-filesystem replacement and excludes power-loss durability.
+
+## Native dbt incremental staging exercise
+
+Use a separate empty DuckDB file and publish both source deliveries first.
+From `warehouse/`, set `COMMERCE_DUCKDB_PATH` to
+`../data/staging-incremental.duckdb` and disable dbt telemetry with
+`DBT_SEND_ANONYMOUS_USAGE_STATS=false` in your shell.
+
+```sh
+dbt build --profiles-dir . --vars '{"bronze_batch_glob":"001-full","incremental_order_staging":true}'
+dbt build --profiles-dir . --vars '{"incremental_order_staging":true}'
+dbt build --profiles-dir . --vars '{"incremental_order_staging":true}'
+```
+
+The order staging table appends unseen batch/line pairs. It assumes an
+immutable, growing delivery set. To narrow the scope or rebuild from
+changed inputs, use a fresh database or `--full-refresh`. The managed
+runner always uses isolated candidates and recomputes downstream tables
+to repair late-arriving history. This exercise is separate from the
+managed promotion path and can scan prior source files to find new rows.
