@@ -1,9 +1,9 @@
 # Next session
 
-Implement Phase 7 and finish Phase 8. Planned commits cover (1) a local
-single-writer runner with retries and audit state, (2) explicit bounded
-delivery selection and atomic promotion, (3) replay, backfill and failure
-tests, (4) reproducible Parquet benchmarks and query plans, and (5) operational
-and study material with validation evidence. Keep the published warehouse
-available after an unsuccessful build, and preserve the distinction between
-incremental source delivery and dbt incremental materialization.
+Perform readiness and final acceptance. Planned commits cover (1) clean-clone
+install and full pipeline audit, (2) remaining correctness or reproducibility
+fixes, (3) consolidated technical design and learning materials including offline
+HTML, (4) interview, presentation and portfolio materials, and (5) final
+evidence and completion status. Verify live main after publication. Record
+unresolved incremental dbt materialization or other brief requirements
+explicitly. Keep the December 12 final delivery in scope regardless of status.

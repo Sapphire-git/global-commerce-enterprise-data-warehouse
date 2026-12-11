@@ -119,3 +119,23 @@ Both builds had 13 attempts and 12 captures. The combined fixture adds
 two fulfilled orders without payment delivery. Cash and sales also round
 different source events independently. Ask how joining split payment attempts
 to refund lines would affect both reported measures.
+
+## Session 6 — 11 December 2026, 5:01 PM IST
+
+Phases 7 and 8 reached their roadmap gates. Managed runs select explicit
+bronze files, take a single-writer lock and promote a separate candidate only
+after dbt succeeds. A cutoff builds an isolated inclusive-prefix backfill.
+The run journal records bronze hashes, build attempts and terminal states.
+
+Validation: the managed CLI completed 41 dbt nodes. Pytest passed all nine
+tests, including a real missing-FX dbt failure that preserved the live
+database byte for byte, a corrected retry, a baseline-only backfill (12
+order lines versus 14 in the original live output), lock contention and
+a simulated timeout. The benchmark compared seven identical market
+aggregates from 600,000 rows. Flat median was 5.435 ms and partitioned median
+was 1.545 ms. EXPLAIN reported 1 of 12 files scanned for month partitioning.
+
+Learning example: missing FX passed bronze scalar validation but failed dbt
+business validation. The staged database contained new rows, yet published
+readers retained their previous validated data. In an interview, explain
+which checks belong in bronze and which require cross-entity context.

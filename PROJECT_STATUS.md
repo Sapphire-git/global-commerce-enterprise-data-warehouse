@@ -1,7 +1,8 @@
 # Project status
 
-In progress. Six of ten equally weighted roadmap gates have evidence (60%).
-The four business marts and source-version reconciliation pass for baseline
-and combined deliveries. Phase 8 remains open until reproducible performance
-evidence is collected. Orchestration, incremental dbt materialization, final
-clean-checkout audit and handoff also remain open.
+In progress. Eight of ten equally weighted roadmap gates have evidence (80%).
+Local orchestration, failure recovery, bounded backfill and measured Parquet
+performance join the previously verified design, sources, bronze, dbt,
+dimensional and mart gates. Clean-checkout readiness and final handoff remain
+open. Managed builds rebuild a candidate from the selected bronze history.
+Native dbt incremental materialization remains open.
