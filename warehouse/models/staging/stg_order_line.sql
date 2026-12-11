@@ -1,3 +1,6 @@
+{% if var('incremental_order_staging', false) %}
+    {{ config(materialized='incremental', incremental_strategy='append') }}
+{% endif %}
 select
     batch_id,
     source_line,
@@ -16,4 +19,11 @@ select
     (payload->>'unit_price')::decimal(18,2) as unit_price,
     (payload->>'discount')::decimal(18,2) as discount,
     (payload->>'status')::varchar as status
-from {{ bronze_relation('order_line') }}
+from {{ bronze_relation('order_line') }} as bronze
+{% if is_incremental() %}
+where not exists (
+    select 1 from {{ this }} as loaded
+    where bronze.batch_id = loaded.batch_id
+      and bronze.source_line = loaded.source_line
+)
+{% endif %}
