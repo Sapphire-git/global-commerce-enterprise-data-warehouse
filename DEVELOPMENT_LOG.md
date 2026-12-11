@@ -93,3 +93,29 @@ event, so the next fact build maps O004 to the historical customer row.
 Update time orders source corrections while effective time determines which
 customer version applies. An interview follow-up is how an incremental fact
 model would selectively rebuild affected facts after an interval changes.
+
+## Session 5 — 11 December 2026, 11:03 AM IST
+
+Phase 6 met its roadmap gate. Four marts implement monthly sales and cash,
+customer lifetime metrics and product returns. Review their grains in
+`docs/data_dictionary/metrics.md`. Sales independently aggregates orders and
+refunds before joining. Cash stacks payment and refund events with UNION ALL.
+Customers roll up by natural ID and products count posted-return order lines
+after preaggregating return rows. SQL examples are in
+`sql/analytics/commerce_review.sql`.
+
+Validation: `dbt build --profiles-dir .` passed 41 nodes (31 models and 10
+tests) for both the baseline-only and combined delivery set in separate
+DuckDB files. Six pytest tests passed. New tests check cross-entity references,
+monthly currency cash against independently converted source amounts, and USD
+sales across the sales, customer and product marts.
+
+| Fixture | Fulfilled orders | Gross USD | Discount USD | Refund USD | Net sales USD | Captured USD | Net cash USD |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | 11 | 997.68 | 7.34 | 29.09 | 961.25 | 990.31 | 961.22 |
+| Combined | 13 | 1229.68 | 9.34 | 29.09 | 1191.25 | 990.31 | 961.22 |
+
+Both builds had 13 attempts and 12 captures. The combined fixture adds
+two fulfilled orders without payment delivery. Cash and sales also round
+different source events independently. Ask how joining split payment attempts
+to refund lines would affect both reported measures.

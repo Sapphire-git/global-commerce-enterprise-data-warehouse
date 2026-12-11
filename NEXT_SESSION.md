@@ -1,9 +1,9 @@
 # Next session
 
-Phase 6. (1) Add key and cross-entity checks and fill any dimensional gaps.
-(2) Publish sales metrics. (3) Publish financial metrics with independent
-payment and refund aggregation. (4) Publish customer and product metrics.
-(5) Reconcile source amounts and USD amounts against fixtures and document
-business definitions. (6) Run and record the complete build. Keep cash and
-operational net sales distinct. Exercise stricter fixture-based checks for
-historical changes and missing FX as the integrated pipeline develops.
+Implement Phase 7 and finish Phase 8. Planned commits cover (1) a local
+single-writer runner with retries and audit state, (2) explicit bounded
+delivery selection and atomic promotion, (3) replay, backfill and failure
+tests, (4) reproducible Parquet benchmarks and query plans, and (5) operational
+and study material with validation evidence. Keep the published warehouse
+available after an unsuccessful build, and preserve the distinction between
+incremental source delivery and dbt incremental materialization.

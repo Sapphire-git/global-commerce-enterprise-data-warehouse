@@ -37,3 +37,7 @@ After publishing bronze, change to `warehouse/` and run
 build, add `--vars '{"bronze_batch_glob":"001-full"}'`. Use a separate
 `COMMERCE_DUCKDB_PATH` for comparisons to keep the full build available.
 See the [warehouse design](docs/architecture/model-grain.md) for the model rules.
+
+The build also creates sales, cash, customer and product marts. Consult the
+[metric definitions](docs/data_dictionary/metrics.md) and run the
+[example analysis](sql/analytics/commerce_review.sql) against the local database.
