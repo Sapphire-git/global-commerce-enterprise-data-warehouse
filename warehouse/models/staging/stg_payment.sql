@@ -10,4 +10,4 @@ select
     (payload->>'business_date')::date as business_date,
     (payload->>'amount')::decimal(18,2) as amount,
     (payload->>'status')::varchar as status
-from {{ source('bronze', 'payment') }}
+from {{ bronze_relation('payment') }}

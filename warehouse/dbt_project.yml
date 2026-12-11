@@ -11,3 +11,5 @@ models:
       +materialized: table
     marts:
       +materialized: table
+    staging:
+      +materialized: "{{ 'table' if var('bronze_files', none) is not none else 'view' }}"

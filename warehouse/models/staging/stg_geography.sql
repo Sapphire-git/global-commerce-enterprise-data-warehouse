@@ -6,4 +6,4 @@ select
     (payload->>'market')::varchar as market,
     (payload->>'country')::varchar as country,
     (payload->>'timezone')::varchar as timezone
-from {{ source('bronze', 'geography') }}
+from {{ bronze_relation('geography') }}

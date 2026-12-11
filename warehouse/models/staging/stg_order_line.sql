@@ -16,4 +16,4 @@ select
     (payload->>'unit_price')::decimal(18,2) as unit_price,
     (payload->>'discount')::decimal(18,2) as discount,
     (payload->>'status')::varchar as status
-from {{ source('bronze', 'order_line') }}
+from {{ bronze_relation('order_line') }}

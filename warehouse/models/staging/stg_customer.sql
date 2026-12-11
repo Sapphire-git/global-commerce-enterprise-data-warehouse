@@ -8,4 +8,4 @@ select
     (payload->>'name')::varchar as name,
     (payload->>'market')::varchar as market,
     (payload->>'segment')::varchar as segment
-from {{ source('bronze', 'customer') }}
+from {{ bronze_relation('customer') }}

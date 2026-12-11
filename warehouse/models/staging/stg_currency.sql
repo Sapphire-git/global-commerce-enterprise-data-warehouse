@@ -5,4 +5,4 @@ select
     (payload->>'version')::bigint as source_version,
     (payload->>'currency')::varchar as currency,
     (payload->>'name')::varchar as name
-from {{ source('bronze', 'currency') }}
+from {{ bronze_relation('currency') }}

@@ -7,4 +7,4 @@ select
     (payload->>'effective_at')::timestamptz as effective_at,
     (payload->>'name')::varchar as name,
     (payload->>'category')::varchar as category
-from {{ source('bronze', 'product') }}
+from {{ bronze_relation('product') }}

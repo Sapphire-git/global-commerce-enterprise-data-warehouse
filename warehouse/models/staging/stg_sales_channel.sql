@@ -5,4 +5,4 @@ select
     (payload->>'version')::bigint as source_version,
     (payload->>'channel')::varchar as channel,
     (payload->>'name')::varchar as name
-from {{ source('bronze', 'sales_channel') }}
+from {{ bronze_relation('sales_channel') }}

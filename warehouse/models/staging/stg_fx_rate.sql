@@ -6,4 +6,4 @@ select
     (payload->>'business_date')::date as business_date,
     (payload->>'currency')::varchar as currency,
     (payload->>'usd_rate')::decimal(18,6) as usd_rate
-from {{ source('bronze', 'fx_rate') }}
+from {{ bronze_relation('fx_rate') }}
