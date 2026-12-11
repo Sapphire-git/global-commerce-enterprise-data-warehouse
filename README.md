@@ -41,3 +41,8 @@ See the [warehouse design](docs/architecture/model-grain.md) for the model rules
 The build also creates sales, cash, customer and product marts. Consult the
 [metric definitions](docs/data_dictionary/metrics.md) and run the
 [example analysis](sql/analytics/commerce_review.sql) against the local database.
+
+For a managed end-to-end build, run `python -m src.orchestration.run` after
+generating sources. The [runbook](docs/runbooks/pipeline.md) explains backfills
+and failure recovery. The [benchmark](docs/learning/performance.md) includes
+measured timings and the query-plan comparison.
