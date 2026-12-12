@@ -2,9 +2,51 @@
 
 A local portfolio project for a fictional multinational retailer. Finance needs weekly sales and refunds in a reporting currency. Sales needs country, channel and product performance. Customer Analytics needs repeat purchasing and historical segment analysis.
 
-The planned stack is Python, DuckDB, dbt Core with dbt-duckdb, Parquet and pytest. Synthetic input is seeded and versioned by generation parameters. The project uses local compute with zero additional service costs.
+## Architecture
 
-Phase 1 defines the architecture. See [roadmap](PROJECT_ROADMAP.md), [status](PROJECT_STATUS.md) and [next session](NEXT_SESSION.md).
+The warehouse turns a retailer’s order, payment and return events into reporting tables for Sales, Finance and Customer Analytics. The full pipeline runs locally with Python, Parquet, dbt Core and DuckDB. Seeded synthetic deliveries make the results reproducible with zero additional service costs.
+
+```mermaid
+flowchart TD
+    S["Sources · Seeded baseline and change batches"] --> B["Bronze · Validate and store immutable Parquet"]
+    B -->|"Invalid rows"| Q["Quarantine · Original record and reason"]
+    B -->|"Accepted rows"| C["Silver · Type, normalize and deduplicate"]
+    C --> G["Gold · Transaction facts and historical dimensions"]
+    G --> M["Marts · Sales, Finance, Customer and Product"]
+    M --> V{"dbt quality and reconciliation checks pass?"}
+    V -->|"Yes"| P["Publish validated DuckDB warehouse"]
+    V -->|"No"| F["Keep previous warehouse and record failure"]
+
+    classDef source fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+    classDef transform fill:#ede9fe,stroke:#6d28d9,color:#3b0764
+    classDef quality fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef output fill:#dcfce7,stroke:#15803d,color:#14532d
+    class S source
+    class B,C,G,M transform
+    class Q,V,F quality
+    class P output
+```
+
+| Layer | What it does |
+| --- | --- |
+| **Sources** | Python generates baseline and incremental deliveries for orders, payments, returns, customers, products and exchange rates. The change batch exercises corrections and late-arriving records. |
+| **Bronze** | Validates each delivery, records counts and checksums, and stores accepted rows as immutable Parquet. Checksums allow safe replay of identical deliveries and detect conflicting replays. |
+| **Silver** | dbt standardizes types and timestamps, preserves source keys and selects the latest version of each source record. |
+| **Gold** | A Kimball star schema keeps order lines, payment attempts and return lines at their own grains. Customer and product attributes are joined as of the transaction date so historical reporting reflects the effective segment or category. |
+| **Publish** | The Python runner builds a separate DuckDB candidate, runs dbt tests and financial reconciliation, then replaces the published warehouse after validation. A bounded backfill writes a separate database, and audit logs record each run. |
+
+### What the marts answer
+
+| Mart | Business question | Reporting grain |
+| --- | --- | --- |
+| **Sales** | How do net sales, order volume and average order value vary across markets and channels? | Month × market × channel × currency |
+| **Finance** | How much cash did we capture after refunds, and how often did payment attempts succeed? | Month × currency |
+| **Customer** | Which customers buy again, and what is their lifetime revenue? | Customer |
+| **Product** | Which products sell the most units, and what share of fulfilled lines have a posted return? | Product |
+
+Sales and cash use different source events. Sales comes from fulfilled order lines, discounts and posted refunds. Cash comes from captured payments and posted refunds. USD reporting uses each event’s own business-date exchange rate, and the audit reconciles each total to its source events.
+
+See the [technical design](docs/handoff/technical-design.md) for the star schema and trade-offs, the [metric definitions](docs/data_dictionary/metrics.md) for calculation rules, and the [pipeline runbook](docs/runbooks/pipeline.md) for replay, backfill and recovery.
 
 ## Local setup
 
